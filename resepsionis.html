@@ -1,0 +1,1481 @@
+ <style>
+        /* Animasi Running Text (Marquee) yang mulus */
+        @keyframes marqueeLoop {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeLoop var(--marquee-duration, 28s) linear infinite;
+        }
+
+        .marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+        /* Transisi Fade untuk Background Slideshow */
+        .bg-slide {
+            transition: opacity 1.4s ease-in-out, transform 14s ease-out;
+        }
+        .bg-slide-active {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        .bg-slide-inactive {
+            opacity: 0;
+            transform: scale(1);
+        }
+
+        /* Animasi Pergantian Pengumuman */
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .announcement-fade {
+            animation: slideFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Piringan Jam Analog Mewah */
+        .analog-face {
+            background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0f172a 72%, #020617 100%);
+            box-shadow:
+                inset 0 2px 12px rgba(0, 0, 0, 0.8),
+                inset 0 0 0 2px rgba(251, 191, 36, 0.3),
+                0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .clock-hand {
+            position: absolute;
+            left: 50%;
+            bottom: 50%;
+            transform-origin: bottom center;
+            border-radius: 9999px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+    </style>
+</head>
+<body class="bg-slate-950 text-white font-sans overflow-hidden select-none h-screen w-screen relative">
+
+    <!-- ==================== 1. LATAR BELAKANG FOTO HOTEL SLIDESHOW ==================== -->
+    <div id="bg-slideshow-container" class="fixed inset-0 z-0 overflow-hidden bg-gradient-to-br from-slate-900 via-amber-950/30 to-slate-950">
+        <!-- Layer gambar dirender otomatis oleh JavaScript -->
+    </div>
+
+    <!-- Overlay Gelap Transparan agar teks selalu kontras & mudah dibaca -->
+    <div id="bg-dark-overlay" class="fixed inset-0 z-10 bg-gradient-to-b from-slate-950/80 via-slate-950/65 to-slate-950/90 transition-all duration-500"></div>
+
+    <!-- ==================== 2. LAYAR UTAMA RESEPSIONIS ==================== -->
+    <div class="relative z-20 flex flex-col justify-between h-full w-full p-3 sm:p-5 lg:p-6 gap-2.5 sm:gap-4">
+
+        <!-- HEADER ATAS: Logo Hotel, Identitas & Tombol Admin -->
+        <header class="flex items-center justify-between gap-3 border-b border-amber-400/25 pb-2.5 sm:pb-3 shrink-0">
+            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <!-- Wadah Logo Hotel Dinamis -->
+                <div id="header-logo-wrapper" class="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-gradient-to-br from-amber-400/25 to-amber-600/10 border border-amber-400/45 flex items-center justify-center shadow-lg shrink-0 overflow-hidden transition-all duration-300">
+                    <!-- Dirender otomatis oleh JS (Gambar Logo Kustom atau Ikon Mahkota/Hotel Emas) -->
+                </div>
+
+                <div class="min-w-0">
+                    <h1 id="display-hotel-name" class="font-serif text-base sm:text-xl lg:text-2xl font-bold tracking-wider text-amber-300 drop-shadow truncate">
+                        GRAND AL-HARAM HOTEL &amp; RESORT
+                    </h1>
+                    <p id="display-hotel-subtitle" class="text-[11px] sm:text-xs lg:text-sm text-slate-200/90 tracking-wide truncate">
+                        Selamat Datang Tamu Allah &amp; Wisatawan — Pelayanan Sepenuh Hati
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kontrol Pojok Kanan Atas -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="toggleFullscreen()" title="Layar Penuh"
+                    class="p-2 sm:p-2.5 rounded-xl bg-slate-900/75 hover:bg-slate-800 border border-white/15 hover:border-amber-400/40 text-slate-300 hover:text-amber-300 transition-all cursor-pointer">
+                    <i data-lucide="maximize-2" class="w-4 h-4 sm:w-5 sm:h-5 hidden lucide-icon"></i>
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 fallback-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                </button>
+                <button type="button" onclick="openAdminAccess()"
+                    class="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-900/80 hover:bg-amber-500/20 border border-amber-400/30 hover:border-amber-400/60 text-amber-200 hover:text-amber-300 transition-all cursor-pointer text-xs sm:text-sm font-medium shadow">
+                    <i data-lucide="settings" class="w-4 h-4 hidden lucide-icon"></i>
+                    <svg class="w-4 h-4 fallback-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>Admin</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- BAGIAN TENGAH: 3 JAM ANALOG BERJEJER HORIZONTAL + PAPAN PENGUMUMAN -->
+        <main class="flex-1 flex flex-col justify-center gap-3 sm:gap-4 min-h-0">
+
+            <!-- 3 JAM ANALOG BERJEJER KE SAMPING (grid-cols-3) -->
+            <section aria-label="Jam Dunia Analog" class="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-6 w-full max-w-7xl mx-auto shrink-0">
+
+                <!-- 1. INDONESIA (WIB) -->
+                <div class="rounded-2xl sm:rounded-3xl bg-slate-900/70 backdrop-blur-md border border-amber-400/35 p-2.5 sm:p-4 shadow-xl relative overflow-hidden flex flex-col items-center justify-between">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 via-white to-red-500 opacity-80"></div>
+
+                    <div class="w-full flex items-center justify-between gap-1 mb-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-red-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 shrink-0">ID</span>
+                            <h2 class="text-xs sm:text-sm lg:text-base font-bold tracking-wider uppercase text-amber-300 truncate">INDONESIA</h2>
+                        </div>
+                        <span class="text-[9px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-white/10 text-slate-200 shrink-0">WIB</span>
+                    </div>
+
+                    <!-- Wadah Jam Analog Indonesia -->
+                    <div id="analog-clock-indonesia" class="my-1 flex items-center justify-center"></div>
+
+                    <!-- Jam Digital Ringkas & Tanggal -->
+                    <div class="text-center w-full mt-1">
+                        <div id="digital-indonesia" class="font-mono text-xs sm:text-base lg:text-lg font-bold text-white tracking-wider tabular-nums">
+                            00:00:00
+                        </div>
+                        <p id="date-indonesia" class="text-[10px] sm:text-xs text-slate-300 truncate">
+                            Memuat tanggal...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 2. MEKAH (AST) -->
+                <div class="rounded-2xl sm:rounded-3xl bg-slate-900/70 backdrop-blur-md border border-amber-400/50 p-2.5 sm:p-4 shadow-xl shadow-amber-500/10 relative overflow-hidden flex flex-col items-center justify-between">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-500 opacity-90"></div>
+
+                    <div class="w-full flex items-center justify-between gap-1 mb-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30 shrink-0">SA</span>
+                            <h2 class="text-xs sm:text-sm lg:text-base font-bold tracking-wider uppercase text-amber-300 truncate">MEKAH</h2>
+                        </div>
+                        <span class="text-[9px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-400/25 shrink-0">AST</span>
+                    </div>
+
+                    <!-- Wadah Jam Analog Mekah -->
+                    <div id="analog-clock-mekah" class="my-1 flex items-center justify-center"></div>
+
+                    <!-- Jam Digital Ringkas & Tanggal -->
+                    <div class="text-center w-full mt-1">
+                        <div id="digital-mekah" class="font-mono text-xs sm:text-base lg:text-lg font-bold text-amber-200 tracking-wider tabular-nums">
+                            00:00:00
+                        </div>
+                        <p id="date-mekah" class="text-[10px] sm:text-xs text-slate-300 truncate">
+                            Memuat tanggal...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 3. MADINAH (AST) -->
+                <div class="rounded-2xl sm:rounded-3xl bg-slate-900/70 backdrop-blur-md border border-amber-400/35 p-2.5 sm:p-4 shadow-xl relative overflow-hidden flex flex-col items-center justify-between">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-teal-300 to-emerald-500 opacity-80"></div>
+
+                    <div class="w-full flex items-center justify-between gap-1 mb-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 text-[10px] font-bold border border-teal-400/30 shrink-0">SA</span>
+                            <h2 class="text-xs sm:text-sm lg:text-base font-bold tracking-wider uppercase text-amber-300 truncate">MADINAH</h2>
+                        </div>
+                        <span class="text-[9px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-white/10 text-slate-200 shrink-0">AST</span>
+                    </div>
+
+                    <!-- Wadah Jam Analog Madinah -->
+                    <div id="analog-clock-madinah" class="my-1 flex items-center justify-center"></div>
+
+                    <!-- Jam Digital Ringkas & Tanggal -->
+                    <div class="text-center w-full mt-1">
+                        <div id="digital-madinah" class="font-mono text-xs sm:text-base lg:text-lg font-bold text-white tracking-wider tabular-nums">
+                            00:00:00
+                        </div>
+                        <p id="date-madinah" class="text-[10px] sm:text-xs text-slate-300 truncate">
+                            Memuat tanggal...
+                        </p>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- PAPAN PENGUMUMAN UTAMA (GLASSMORPHISM) -->
+            <section aria-label="Papan Pengumuman Utama" class="w-full max-w-7xl mx-auto flex-1 min-h-[140px] max-h-[300px] flex flex-col">
+                <div class="rounded-3xl bg-slate-900/75 backdrop-blur-lg border border-amber-400/35 p-4 sm:p-6 lg:p-7 shadow-2xl h-full flex flex-col justify-between relative overflow-hidden">
+                    <!-- Header Badge Pengumuman & Indikator Slide -->
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] sm:text-xs font-bold tracking-wider uppercase">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span id="announcement-category">INFO CHECK-IN</span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <div id="announcement-dots" class="flex items-center gap-1.5"></div>
+                            <span id="announcement-counter" class="text-xs font-mono text-slate-300 bg-slate-950/60 px-2.5 py-0.5 rounded-full border border-white/10">1/3</span>
+                        </div>
+                    </div>
+
+                    <!-- Isi Pengumuman Utama -->
+                    <div id="announcement-content-box" class="my-auto overflow-y-auto pr-1">
+                        <h3 id="announcement-title" class="text-base sm:text-xl lg:text-2xl font-bold text-white mb-1.5 leading-snug">
+                            Selamat Datang Tamu Allah &amp; Wisatawan
+                        </h3>
+                        <p id="announcement-body" class="text-xs sm:text-sm lg:text-base text-slate-200 leading-relaxed whitespace-pre-line">
+                            Silakan menghubungi meja resepsionis untuk bantuan check-in, informasi jadwal keberangkatan bus ziarah, maupun layanan kamar 24 jam.
+                        </p>
+                    </div>
+
+                    <!-- Footer Pengumuman -->
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 pt-2 mt-2 border-t border-white/10">
+                        <span id="announcement-footer">Layanan Resepsionis 24 Jam • Ext. 100</span>
+                        <span class="text-amber-300/80 hidden sm:inline">Informasi Tamu &amp; Jamaah</span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BAGIAN BAWAH: TEKS BERJALAN (RUNNING TEXT / MARQUEE) -->
+        <footer class="w-full max-w-7xl mx-auto rounded-2xl bg-slate-900/90 backdrop-blur-md border border-amber-400/40 shadow-2xl overflow-hidden flex items-center h-11 sm:h-13 shrink-0">
+            <div class="h-full px-3.5 sm:px-6 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 shrink-0 z-10 shadow-lg">
+                <i data-lucide="megaphone" class="w-4 h-4 shrink-0 hidden lucide-icon"></i>
+                <svg class="w-4 h-4 shrink-0 fallback-svg" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+                </svg>
+                <span>INFO TERKINI</span>
+            </div>
+
+            <div class="flex-1 overflow-hidden relative h-full flex items-center">
+                <div id="marquee-track" class="marquee-track flex items-center gap-12 px-6 text-xs sm:text-sm lg:text-base font-medium text-amber-100">
+                    <!-- Teks berjalan diisi dinamis oleh JS -->
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ==================== 3. MODAL LOGIN ADMIN ==================== -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+        <div class="bg-slate-900 border border-amber-400/35 rounded-3xl w-full max-w-md p-6 sm:p-7 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Login Dasbor Admin</h3>
+                        <p class="text-xs text-slate-400">Masukkan kata sandi administrator</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeLoginModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="admin-password-input" class="block text-xs font-medium text-slate-300 mb-1.5">Kata Sandi</label>
+                    <input type="password" id="admin-password-input" required placeholder="Masukkan kata sandi..."
+                        class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 text-white outline-none transition-all">
+                    <p id="login-error-msg" class="text-xs text-rose-400 mt-2 hidden">
+                        Kata sandi salah! Silakan masukkan kata sandi yang benar.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg cursor-pointer">
+                        Masuk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 4. DASBOR ADMIN LENGKAP (4 TAB) ==================== -->
+    <div id="admin-dashboard" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-xl overflow-y-auto">
+        <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 min-h-screen flex flex-col">
+
+            <!-- Header Dasbor -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-amber-300">Dasbor Admin Layar Resepsionis</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Kelola logo hotel, identitas, pengumuman utama, teks berjalan, dan galeri latar</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="openResetConfirm()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-medium cursor-pointer">
+                        Reset Default
+                    </button>
+                    <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium cursor-pointer">
+                        Logout
+                    </button>
+                    <button type="button" onclick="closeAdminDashboard()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs sm:text-sm font-bold shadow-lg cursor-pointer">
+                        Simpan &amp; Tutup
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigasi 4 Tab Admin -->
+            <div class="flex gap-2 overflow-x-auto py-4 border-b border-slate-800 mb-6">
+                <button type="button" onclick="switchAdminTab('identity')" id="tab-btn-identity"
+                    class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-amber-500 text-slate-950 shrink-0">
+                    1. Identitas &amp; Logo Hotel
+                </button>
+                <button type="button" onclick="switchAdminTab('announcements')" id="tab-btn-announcements"
+                    class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 shrink-0">
+                    2. Pengumuman
+                </button>
+                <button type="button" onclick="switchAdminTab('marquee')" id="tab-btn-marquee"
+                    class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 shrink-0">
+                    3. Teks Berjalan (Running Text)
+                </button>
+                <button type="button" onclick="switchAdminTab('backgrounds')" id="tab-btn-backgrounds"
+                    class="admin-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 shrink-0">
+                    4. Foto Latar Hotel
+                </button>
+            </div>
+
+            <!-- TAB 1: IDENTITAS & LOGO HOTEL -->
+            <div id="tab-panel-identity" class="admin-tab-panel space-y-6">
+                <!-- Pengaturan Logo Hotel -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-amber-300">Logo Hotel / Instansi</h3>
+                            <p class="text-xs text-slate-400">Unggah logo hotel Anda atau gunakan tautan URL gambar logo</p>
+                        </div>
+                        <button type="button" onclick="resetHotelLogo()"
+                            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-slate-200 hover:text-rose-300 text-xs font-medium cursor-pointer self-start sm:self-auto">
+                            Reset ke Logo Bawaan
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                        <!-- Pratinjau Logo Saat Ini -->
+                        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col items-center justify-center text-center gap-3">
+                            <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Pratinjau Logo Saat Ini</span>
+                            <div id="admin-logo-preview" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400/25 to-amber-600/10 border border-amber-400/45 flex items-center justify-center overflow-hidden shadow-xl">
+                                <!-- Dirender oleh JS -->
+                            </div>
+                            <span id="admin-logo-status" class="text-[11px] text-amber-300/90 font-medium">Logo Mahkota Emas Bawaan</span>
+                        </div>
+
+                        <!-- Kontrol Upload & URL & Bentuk -->
+                        <div class="lg:col-span-2 space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">1. Unggah File Logo (PNG/JPG/SVG/WEBP)</label>
+                                    <label class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl border-2 border-dashed border-slate-700 hover:border-amber-400 bg-slate-950 text-xs text-slate-200 cursor-pointer transition-all">
+                                        <span>Pilih File Logo...</span>
+                                        <input type="file" accept="image/*" onchange="handleLogoFileUpload(event)" class="hidden">
+                                    </label>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">2. Atau Masukkan URL Gambar Logo</label>
+                                    <div class="flex gap-2">
+                                        <input type="url" id="input-logo-url" placeholder="https://contoh.com/logo.png"
+                                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-xs text-white outline-none">
+                                        <button type="button" onclick="applyLogoFromUrl()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shrink-0 cursor-pointer">
+                                            Terapkan
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pengaturan Ukuran / Tampilan Bentuk Logo -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-2">Bentuk &amp; Tampilan Bingkai Logo</label>
+                                <div class="grid grid-cols-3 gap-2.5 max-w-md">
+                                    <button type="button" onclick="setLogoShape('square')" id="logo-shape-square"
+                                        class="logo-shape-btn px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-all">
+                                        Persegi (1:1)
+                                    </button>
+                                    <button type="button" onclick="setLogoShape('circle')" id="logo-shape-circle"
+                                        class="logo-shape-btn px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-all">
+                                        Bulat
+                                    </button>
+                                    <button type="button" onclick="setLogoShape('wide')" id="logo-shape-wide"
+                                        class="logo-shape-btn px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-all">
+                                        Lebar (Banner)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nama Hotel & Tagline -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+                    <h3 class="text-base sm:text-lg font-bold text-amber-300">Nama Hotel &amp; Tagline Header</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Nama Hotel / Instansi</label>
+                            <input type="text" id="input-hotel-name" oninput="saveIdentityFields()"
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1.5">Subjudul / Tagline Hotel</label>
+                            <input type="text" id="input-hotel-subtitle" oninput="saveIdentityFields()"
+                                class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-sm text-white outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PENGUMUMAN -->
+            <div id="tab-panel-announcements" class="admin-tab-panel hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-amber-300">Daftar Kartu Pengumuman Utama</h3>
+                            <p class="text-xs text-slate-400">Pengumuman berganti otomatis di papan utama resepsionis</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+                                <label for="input-slide-interval" class="text-xs text-slate-400">Durasi Slide:</label>
+                                <select id="input-slide-interval" onchange="saveTimingSettings()" class="bg-transparent text-xs font-bold text-amber-300 outline-none cursor-pointer">
+                                    <option value="5000" class="bg-slate-900">5 Detik</option>
+                                    <option value="8000" class="bg-slate-900">8 Detik</option>
+                                    <option value="12000" class="bg-slate-900">12 Detik</option>
+                                    <option value="20000" class="bg-slate-900">20 Detik</option>
+                                    <option value="30000" class="bg-slate-900">30 Detik</option>
+                                </select>
+                            </div>
+                            <button type="button" onclick="openAnnouncementForm()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer">
+                                + Tambah Pengumuman
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Form Tambah / Edit Pengumuman -->
+                    <div id="announcement-form-box" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-slate-950 border border-amber-400/40 space-y-4">
+                        <h4 id="announcement-form-heading" class="text-sm font-bold text-amber-300">Tambah Pengumuman Baru</h4>
+                        <input type="hidden" id="edit-ann-id">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Kategori / Badge</label>
+                                <input type="text" id="edit-ann-category" placeholder="Contoh: JADWAL ZIARAH"
+                                    class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-amber-400">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Info Kontak / Catatan Kaki</label>
+                                <input type="text" id="edit-ann-footer" placeholder="Contoh: Layanan Resepsionis 24 Jam • Ext. 100"
+                                    class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-amber-400">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Judul Pengumuman</label>
+                            <input type="text" id="edit-ann-title" placeholder="Masukkan judul pengumuman..."
+                                class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Isi Pengumuman</label>
+                            <textarea id="edit-ann-body" rows="3" placeholder="Masukkan detail isi pengumuman..."
+                                class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-amber-400"></textarea>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="closeAnnouncementForm()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700 cursor-pointer">Batal</button>
+                            <button type="button" onclick="saveAnnouncementItem()" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 cursor-pointer">Simpan Pengumuman</button>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Pengumuman -->
+                    <div id="admin-announcement-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: TEKS BERJALAN (RUNNING TEXT) -->
+            <div id="tab-panel-marquee" class="admin-tab-panel hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-amber-300">Pengaturan Teks Berjalan (Running Text)</h3>
+                        <p class="text-xs text-slate-400">Teks ini tampil berjalan secara terus-menerus di bagian bawah layar resepsionis</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Isi Pengumuman Teks Berjalan</label>
+                        <textarea id="input-marquee-text" rows="4" oninput="saveMarqueeSettings()"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-sm text-white outline-none"
+                            placeholder="Ketik teks pengumuman berjalan di sini..."></textarea>
+                    </div>
+
+                    <div class="max-w-md">
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium">Kecepatan Animasi Teks Berjalan</span>
+                            <span id="marquee-speed-label" class="text-amber-400 font-bold">28 detik</span>
+                        </div>
+                        <input type="range" id="input-marquee-speed" min="10" max="60" step="2" oninput="saveMarqueeSettings()"
+                            class="w-full accent-amber-500 cursor-pointer">
+                        <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                            <span>Cepat (10 dtk)</span>
+                            <span>Sedang (28 dtk)</span>
+                            <span>Lambat (60 dtk)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: FOTO LATAR HOTEL -->
+            <div id="tab-panel-backgrounds" class="admin-tab-panel hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-amber-300">Galeri Foto Latar Belakang Hotel</h3>
+                            <p class="text-xs text-slate-400">Unggah foto hotel/Masjidil Haram/Masjid Nabawi atau masukkan tautan URL</p>
+                        </div>
+
+                        <div class="flex items-center gap-2 bg-slate-950 px-3.5 py-2 rounded-xl border border-slate-800">
+                            <label for="input-bg-interval" class="text-xs text-slate-400">Durasi Slideshow:</label>
+                            <select id="input-bg-interval" onchange="saveTimingSettings()" class="bg-transparent text-xs font-bold text-amber-300 outline-none cursor-pointer">
+                                <option value="5000" class="bg-slate-900">5 Detik</option>
+                                <option value="9000" class="bg-slate-900">9 Detik</option>
+                                <option value="15000" class="bg-slate-900">15 Detik</option>
+                                <option value="30000" class="bg-slate-900">30 Detik</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Input Tambah Foto -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 p-4 rounded-2xl bg-slate-950 border border-slate-800">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-2">1. Upload Foto dari Komputer / HP</label>
+                            <label class="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border-2 border-dashed border-slate-700 hover:border-amber-400 bg-slate-900 text-xs text-slate-200 cursor-pointer transition-all">
+                                <span>Pilih File Gambar (JPG / PNG / WebP)...</span>
+                                <input type="file" accept="image/*" onchange="handleFileUploadBackground(event)" class="hidden">
+                            </label>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-2">2. Masukkan URL Gambar Hotel</label>
+                            <div class="flex gap-2">
+                                <input type="url" id="input-bg-url" placeholder="https://contoh.com/gambar-hotel.jpg"
+                                    class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 text-xs text-white outline-none">
+                                <button type="button" onclick="addBackgroundFromUrl()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shrink-0 cursor-pointer">
+                                    Tambah
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Foto -->
+                    <div id="admin-bg-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==================== 5. TOAST NOTIFIKASI & MODAL KONFIRMASI ==================== -->
+    <div id="toast-notification" class="fixed bottom-16 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-medium shadow-2xl">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="toast-text">Tersimpan</span>
+    </div>
+
+    <div id="reset-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <h4 class="text-base font-bold text-white mb-2">Reset Pengaturan ke Awal?</h4>
+            <p class="text-xs text-slate-300 mb-5 leading-relaxed">Semua logo kustom, pengumuman, dan foto yang ditambahkan akan dikembalikan ke pengaturan default pabrik.</p>
+            <div class="flex justify-end gap-2.5">
+                <button type="button" onclick="closeResetConfirm()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700 cursor-pointer">Batal</button>
+                <button type="button" onclick="executeResetDefault()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-500 cursor-pointer">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. JAVASCRIPT LOGIKA UTAMA ==================== -->
+    <script>
+        (function () {
+            "use strict";
+
+            const ADMIN_PASSWORD = "admin123654";
+            const STORAGE_KEY = "hotel_umrah_signage_v3";
+
+            // SVG Ikon Mahkota / Hotel Emas Bawaan
+            const DEFAULT_CROWN_SVG =
+                '<svg class="w-6 h-6 sm:w-7 sm:h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">' +
+                '<path stroke-linecap="round" stroke-linejoin="round" d="M3 18h18M4 15l2-9 6 4 6-4 2 9H4z"/>' +
+                '<circle cx="6" cy="5" r="1" fill="currentColor"/>' +
+                '<circle cx="12" cy="4" r="1" fill="currentColor"/>' +
+                '<circle cx="18" cy="5" r="1" fill="currentColor"/>' +
+                '</svg>';
+
+            // Fallback SVG Gradient Mewah jika offline / URL foto gagal dimuat
+            const FALLBACK_SVG_1 = "data:image/svg+xml;utf8," + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">' +
+                '<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#1e293b"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs>' +
+                '<rect width="1600" height="900" fill="url(#g1)"/>' +
+                '<circle cx="1250" cy="220" r="280" fill="#d97706" opacity="0.14"/>' +
+                '<circle cx="320" cy="700" r="350" fill="#059669" opacity="0.12"/>' +
+                '</svg>'
+            );
+
+            const FALLBACK_SVG_2 = "data:image/svg+xml;utf8," + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">' +
+                '<defs><linearGradient id="g2" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#022c22"/><stop offset="50%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs>' +
+                '<rect width="1600" height="900" fill="url(#g2)"/>' +
+                '<circle cx="800" cy="180" r="320" fill="#fbbf24" opacity="0.12"/>' +
+                '</svg>'
+            );
+
+            // Konfigurasi Default Lengkap
+            const DEFAULT_CONFIG = {
+                hotelName: "GRAND AL-HARAM HOTEL & RESORT",
+                hotelSubtitle: "Selamat Datang Tamu Allah & Wisatawan — Pelayanan Sepenuh Hati",
+                logoUrl: "",
+                logoShape: "square", // 'square' | 'circle' | 'wide'
+                marqueeText: "Selamat datang di Grand Al-Haram Hotel & Resort • Waktu Check-Out standar pukul 12:00 waktu setempat • Sarapan pagi tersedia di Restoran Al-Maidah Lantai 1 pukul 06:00 - 09:30 • Untuk bantuan bagasi, penukaran mata uang, dan jadwal bus ziarah silakan hubungi meja resepsionis (Ext. 100).",
+                marqueeSpeed: 28,
+                slideInterval: 8000,
+                bgInterval: 9000,
+                announcements: [
+                    {
+                        id: "ann-1",
+                        category: "INFO CHECK-IN",
+                        title: "Selamat Datang Tamu Allah & Wisatawan",
+                        body: "Silakan menyiapkan paspor/kartu identitas dan voucher reservasi saat proses Check-In di meja resepsionis. Tim kami siap melayani Anda 24 jam.",
+                        footer: "Layanan Resepsionis 24 Jam • Ext. 100"
+                    },
+                    {
+                        id: "ann-2",
+                        category: "JADWAL ZIARAH",
+                        title: "Keberangkatan Bus Ziarah Kota Mekah & Madinah",
+                        body: "Rombongan jamaah umrah dimohon berkumpul di Lobi Utama 20 menit sebelum jadwal keberangkatan bus ziarah dengan mengenakan tanda pengenal rombongan.",
+                        footer: "Titik Kumpul: Lobi Utama Pintu Timur"
+                    },
+                    {
+                        id: "ann-3",
+                        category: "LAYANAN HOTEL",
+                        title: "Jadwal Restoran & Shuttle Masjidil Haram",
+                        body: "Layanan bus shuttle menuju pelataran masjid beroperasi setiap 15 menit sekali. Layanan binatu (laundry) kilat tersedia melalui tombol House Keeping di telepon kamar.",
+                        footer: "Kenyamanan Ibadah & Istirahat Anda Prioritas Kami"
+                    }
+                ],
+                backgrounds: [
+                    {
+                        id: "bg-1",
+                        title: "Lobi Mewah Hotel",
+                        url: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1920&q=80",
+                        fallback: FALLBACK_SVG_1
+                    },
+                    {
+                        id: "bg-2",
+                        title: "Masjidil Haram Mekah",
+                        url: "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1920&q=80",
+                        fallback: FALLBACK_SVG_2
+                    },
+                    {
+                        id: "bg-3",
+                        title: "Masjid Nabawi Madinah",
+                        url: "https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=1920&q=80",
+                        fallback: FALLBACK_SVG_1
+                    }
+                ]
+            };
+
+            let appConfig = loadConfigFromStorage();
+            let isAdminAuthenticated = false;
+            let currentBgIndex = 0;
+            let currentAnnIndex = 0;
+            let bgTimer = null;
+            let annTimer = null;
+
+            function loadConfigFromStorage() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+                    const parsed = JSON.parse(raw);
+                    return {
+                        hotelName: parsed.hotelName || DEFAULT_CONFIG.hotelName,
+                        hotelSubtitle: parsed.hotelSubtitle || DEFAULT_CONFIG.hotelSubtitle,
+                        logoUrl: typeof parsed.logoUrl === "string" ? parsed.logoUrl : "",
+                        logoShape: ["square", "circle", "wide"].includes(parsed.logoShape) ? parsed.logoShape : "square",
+                        marqueeText: parsed.marqueeText || DEFAULT_CONFIG.marqueeText,
+                        marqueeSpeed: Number(parsed.marqueeSpeed) || DEFAULT_CONFIG.marqueeSpeed,
+                        slideInterval: Number(parsed.slideInterval) || DEFAULT_CONFIG.slideInterval,
+                        bgInterval: Number(parsed.bgInterval) || DEFAULT_CONFIG.bgInterval,
+                        announcements: Array.isArray(parsed.announcements) && parsed.announcements.length > 0
+                            ? parsed.announcements
+                            : JSON.parse(JSON.stringify(DEFAULT_CONFIG.announcements)),
+                        backgrounds: Array.isArray(parsed.backgrounds) && parsed.backgrounds.length > 0
+                            ? parsed.backgrounds
+                            : JSON.parse(JSON.stringify(DEFAULT_CONFIG.backgrounds))
+                    };
+                } catch (err) {
+                    return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+                }
+            }
+
+            function persistConfig(notify) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+                } catch (err) {
+                    showToast("Penyimpanan browser penuh, gunakan gambar ukuran lebih kecil.");
+                }
+                renderDisplay();
+                if (notify) showToast("Perubahan berhasil disimpan");
+            }
+
+            function escapeHtml(str) {
+                if (str === null || str === undefined) return "";
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            function showToast(message) {
+                const toast = document.getElementById("toast-notification");
+                const textEl = document.getElementById("toast-text");
+                if (!toast || !textEl) return;
+                textEl.textContent = message;
+                toast.classList.remove("hidden");
+                toast.classList.add("flex");
+                clearTimeout(window.__toastTimer);
+                window.__toastTimer = setTimeout(function () {
+                    toast.classList.add("hidden");
+                    toast.classList.remove("flex");
+                }, 2600);
+            }
+
+            // ==================== RENDER LOGO HOTEL DINAMIS ====================
+            function getLogoShapeClasses(shape, isPreview) {
+                if (shape === "circle") {
+                    return isPreview
+                        ? "w-20 h-20 rounded-full"
+                        : "w-11 h-11 sm:w-13 sm:h-13 rounded-full";
+                }
+                if (shape === "wide") {
+                    return isPreview
+                        ? "w-36 h-16 rounded-2xl px-2"
+                        : "w-20 h-11 sm:w-28 sm:h-13 rounded-2xl px-1.5";
+                }
+                // default: square
+                return isPreview
+                    ? "w-20 h-20 rounded-2xl"
+                    : "w-11 h-11 sm:w-13 sm:h-13 rounded-2xl";
+            }
+
+            function renderLogoToContainer(container, isPreview) {
+                if (!container) return;
+                const shapeClasses = getLogoShapeClasses(appConfig.logoShape, isPreview);
+                container.className = shapeClasses + " bg-gradient-to-br from-amber-400/25 to-amber-600/10 border border-amber-400/45 flex items-center justify-center shadow-lg shrink-0 overflow-hidden transition-all duration-300";
+
+                if (appConfig.logoUrl && appConfig.logoUrl.trim() !== "") {
+                    const imgFit = appConfig.logoShape === "wide" ? "object-contain" : "object-cover";
+                    const img = document.createElement("img");
+                    img.src = appConfig.logoUrl;
+                    img.alt = "Logo Hotel";
+                    img.className = "w-full h-full " + imgFit;
+                    img.onerror = function () {
+                        container.innerHTML = DEFAULT_CROWN_SVG;
+                    };
+                    container.innerHTML = "";
+                    container.appendChild(img);
+                } else {
+                    container.innerHTML = DEFAULT_CROWN_SVG;
+                }
+            }
+
+            function updateAdminLogoUI() {
+                const previewEl = document.getElementById("admin-logo-preview");
+                const statusEl = document.getElementById("admin-logo-status");
+                renderLogoToContainer(previewEl, true);
+
+                if (statusEl) {
+                    statusEl.textContent = appConfig.logoUrl
+                        ? "Logo Kustom Aktif"
+                        : "Logo Mahkota Emas Bawaan";
+                }
+
+                // Sorot tombol bentuk logo aktif
+                ["square", "circle", "wide"].forEach(function (s) {
+                    const btn = document.getElementById("logo-shape-" + s);
+                    if (!btn) return;
+                    if (appConfig.logoShape === s) {
+                        btn.className = "logo-shape-btn px-3 py-2 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-300 text-xs font-bold cursor-pointer transition-all";
+                    } else {
+                        btn.className = "logo-shape-btn px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 text-xs font-semibold cursor-pointer transition-all";
+                    }
+                });
+            }
+
+            window.handleLogoFileUpload = function (event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+
+                // Jika SVG langsung baca sebagai DataURL
+                if (file.type === "image/svg+xml") {
+                    const svgReader = new FileReader();
+                    svgReader.onload = function (e) {
+                        appConfig.logoUrl = e.target.result;
+                        persistConfig(true);
+                        updateAdminLogoUI();
+                        event.target.value = "";
+                    };
+                    svgReader.readAsDataURL(file);
+                    return;
+                }
+
+                // Kompres ringan menggunakan canvas agar aman disimpan di localStorage
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const canvas = document.createElement("canvas");
+                        const maxDim = 420;
+                        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext("2d");
+                        if (ctx) {
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            // Gunakan PNG agar transparansi logo tetap terjaga
+                            appConfig.logoUrl = canvas.toDataURL("image/png");
+                            persistConfig(true);
+                            updateAdminLogoUI();
+                        }
+                        event.target.value = "";
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            };
+
+            window.applyLogoFromUrl = function () {
+                const input = document.getElementById("input-logo-url");
+                if (!input) return;
+                const url = input.value.trim();
+                if (!url) {
+                    showToast("Masukkan URL gambar logo terlebih dahulu");
+                    return;
+                }
+                appConfig.logoUrl = url;
+                persistConfig(true);
+                updateAdminLogoUI();
+            };
+
+            window.resetHotelLogo = function () {
+                appConfig.logoUrl = "";
+                const urlInput = document.getElementById("input-logo-url");
+                if (urlInput) urlInput.value = "";
+                persistConfig(true);
+                updateAdminLogoUI();
+                showToast("Logo dikembalikan ke logo mahkota bawaan");
+            };
+
+            window.setLogoShape = function (shape) {
+                appConfig.logoShape = shape;
+                persistConfig(true);
+                updateAdminLogoUI();
+            };
+
+            // ==================== JAM ANALOG 3 ZONA WAKTU ====================
+            function buildAnalogClockDials() {
+                const zones = ["indonesia", "mekah", "madinah"];
+                zones.forEach(function (zone) {
+                    const container = document.getElementById("analog-clock-" + zone);
+                    if (!container) return;
+
+                    let ticks = "";
+                    for (let i = 0; i < 60; i++) {
+                        const isHourMark = i % 5 === 0;
+                        const deg = i * 6;
+                        ticks += '<div class="absolute inset-0 flex justify-center" style="transform: rotate(' + deg + 'deg);">' +
+                            '<div class="' + (isHourMark ? 'w-[2px] h-2 sm:h-2.5 bg-amber-300' : 'w-[1px] h-1 sm:h-1.5 bg-slate-500/75') + ' mt-1 rounded-full"></div>' +
+                            '</div>';
+                    }
+
+                    const numbers =
+                        '<span class="absolute top-2.5 sm:top-3 left-1/2 -translate-x-1/2 font-serif text-[10px] sm:text-xs lg:text-sm font-bold text-amber-200 leading-none">12</span>' +
+                        '<span class="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 font-serif text-[10px] sm:text-xs lg:text-sm font-bold text-amber-200 leading-none">3</span>' +
+                        '<span class="absolute bottom-2.5 sm:bottom-3 left-1/2 -translate-x-1/2 font-serif text-[10px] sm:text-xs lg:text-sm font-bold text-amber-200 leading-none">6</span>' +
+                        '<span class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 font-serif text-[10px] sm:text-xs lg:text-sm font-bold text-amber-200 leading-none">9</span>';
+
+                    container.innerHTML =
+                        '<div class="analog-face relative w-24 h-24 sm:w-32 sm:h-32 lg:w-36 lg:h-36 rounded-full border-2 border-amber-400/55 flex items-center justify-center">' +
+                            ticks +
+                            numbers +
+                            '<div id="hand-hour-' + zone + '" class="clock-hand w-1 sm:w-1.5 h-[27%] bg-gradient-to-t from-amber-500 to-amber-200 shadow"></div>' +
+                            '<div id="hand-min-' + zone + '" class="clock-hand w-[2.5px] sm:w-1 h-[38%] bg-gradient-to-t from-slate-300 to-white shadow"></div>' +
+                            '<div id="hand-sec-' + zone + '" class="clock-hand w-[1.5px] h-[43%] bg-rose-500 shadow"></div>' +
+                            '<div class="relative z-10 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-400 border-2 border-slate-950 shadow"></div>' +
+                        '</div>';
+                });
+            }
+
+            function extractTimeParts(now, timeZone) {
+                try {
+                    const formatter = new Intl.DateTimeFormat("en-GB", {
+                        timeZone: timeZone,
+                        hour12: false,
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit"
+                    });
+                    const parts = formatter.formatToParts(now);
+                    let h = 0, m = 0, s = 0;
+                    parts.forEach(function (p) {
+                        if (p.type === "hour") h = parseInt(p.value, 10) || 0;
+                        if (p.type === "minute") m = parseInt(p.value, 10) || 0;
+                        if (p.type === "second") s = parseInt(p.value, 10) || 0;
+                    });
+                    return { hours: h % 24, minutes: m, seconds: s };
+                } catch (e) {
+                    return { hours: now.getHours(), minutes: now.getMinutes(), seconds: now.getSeconds() };
+                }
+            }
+
+            function padZero(num) {
+                return num < 10 ? "0" + num : String(num);
+            }
+
+            function updateAllClocks() {
+                const now = new Date();
+                const ms = now.getMilliseconds();
+
+                const zones = [
+                    { key: "indonesia", tz: "Asia/Jakarta" },
+                    { key: "mekah", tz: "Asia/Riyadh" },
+                    { key: "madinah", tz: "Asia/Riyadh" }
+                ];
+
+                zones.forEach(function (z) {
+                    const t = extractTimeParts(now, z.tz);
+                    const smoothSec = t.seconds + ms / 1000;
+                    const secDeg = smoothSec * 6;
+                    const minDeg = (t.minutes + smoothSec / 60) * 6;
+                    const hourDeg = ((t.hours % 12) + t.minutes / 60 + smoothSec / 3600) * 30;
+
+                    const hourEl = document.getElementById("hand-hour-" + z.key);
+                    const minEl = document.getElementById("hand-min-" + z.key);
+                    const secEl = document.getElementById("hand-sec-" + z.key);
+
+                    if (hourEl) hourEl.style.transform = "translateX(-50%) rotate(" + hourDeg + "deg)";
+                    if (minEl) minEl.style.transform = "translateX(-50%) rotate(" + minDeg + "deg)";
+                    if (secEl) secEl.style.transform = "translateX(-50%) rotate(" + secDeg + "deg)";
+
+                    const digitalEl = document.getElementById("digital-" + z.key);
+                    if (digitalEl) {
+                        digitalEl.textContent = padZero(t.hours) + ":" + padZero(t.minutes) + ":" + padZero(t.seconds);
+                    }
+
+                    const dateEl = document.getElementById("date-" + z.key);
+                    if (dateEl) {
+                        try {
+                            dateEl.textContent = new Intl.DateTimeFormat("id-ID", {
+                                timeZone: z.tz,
+                                weekday: "long",
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric"
+                            }).format(now);
+                        } catch (e) {
+                            dateEl.textContent = now.toLocaleDateString("id-ID");
+                        }
+                    }
+                });
+            }
+
+            function startClockAnimationLoop() {
+                function frame() {
+                    updateAllClocks();
+                    window.requestAnimationFrame(frame);
+                }
+                window.requestAnimationFrame(frame);
+            }
+
+            // ==================== RENDER TAMPILAN UTAMA ====================
+            function renderDisplay() {
+                const headerLogoWrapper = document.getElementById("header-logo-wrapper");
+                renderLogoToContainer(headerLogoWrapper, false);
+
+                const nameEl = document.getElementById("display-hotel-name");
+                const subEl = document.getElementById("display-hotel-subtitle");
+                if (nameEl) nameEl.textContent = appConfig.hotelName;
+                if (subEl) subEl.textContent = appConfig.hotelSubtitle;
+
+                // Running Text
+                const track = document.getElementById("marquee-track");
+                if (track) {
+                    track.style.setProperty("--marquee-duration", (appConfig.marqueeSpeed || 28) + "s");
+                    const safeText = escapeHtml(appConfig.marqueeText);
+                    track.innerHTML =
+                        '<span class="whitespace-nowrap">' + safeText + '</span>' +
+                        '<span class="text-amber-400">✦</span>' +
+                        '<span class="whitespace-nowrap">' + safeText + '</span>' +
+                        '<span class="text-amber-400">✦</span>';
+                }
+
+                renderBackgroundSlideshow();
+                renderAnnouncementBoard();
+            }
+
+            function renderBackgroundSlideshow() {
+                const container = document.getElementById("bg-slideshow-container");
+                if (!container) return;
+
+                const list = appConfig.backgrounds.length > 0 ? appConfig.backgrounds : DEFAULT_CONFIG.backgrounds;
+                if (currentBgIndex >= list.length) currentBgIndex = 0;
+
+                container.innerHTML = list.map(function (bg, idx) {
+                    const fallbackUrl = bg.fallback || FALLBACK_SVG_1;
+                    const activeClass = idx === currentBgIndex ? "bg-slide-active" : "bg-slide-inactive";
+                    return '<img src="' + bg.url + '" alt="' + escapeHtml(bg.title || "Foto Hotel") + '" ' +
+                        'onerror="this.onerror=null;this.src=\'' + fallbackUrl + '\';" ' +
+                        'class="bg-slide absolute inset-0 w-full h-full object-cover ' + activeClass + '">';
+                }).join("");
+
+                clearInterval(bgTimer);
+                if (list.length > 1) {
+                    bgTimer = setInterval(function () {
+                        const slides = container.querySelectorAll(".bg-slide");
+                        if (slides.length <= 1) return;
+                        slides[currentBgIndex].classList.remove("bg-slide-active");
+                        slides[currentBgIndex].classList.add("bg-slide-inactive");
+                        currentBgIndex = (currentBgIndex + 1) % slides.length;
+                        slides[currentBgIndex].classList.remove("bg-slide-inactive");
+                        slides[currentBgIndex].classList.add("bg-slide-active");
+                    }, Number(appConfig.bgInterval) || 9000);
+                }
+            }
+
+            function renderAnnouncementBoard() {
+                const list = appConfig.announcements.length > 0 ? appConfig.announcements : DEFAULT_CONFIG.announcements;
+                if (currentAnnIndex >= list.length) currentAnnIndex = 0;
+
+                function displaySlide(index) {
+                    const item = list[index];
+                    if (!item) return;
+
+                    const box = document.getElementById("announcement-content-box");
+                    if (box) {
+                        box.classList.remove("announcement-fade");
+                        void box.offsetWidth;
+                        box.classList.add("announcement-fade");
+                    }
+
+                    const catEl = document.getElementById("announcement-category");
+                    const titleEl = document.getElementById("announcement-title");
+                    const bodyEl = document.getElementById("announcement-body");
+                    const footerEl = document.getElementById("announcement-footer");
+                    const counterEl = document.getElementById("announcement-counter");
+                    const dotsEl = document.getElementById("announcement-dots");
+
+                    if (catEl) catEl.textContent = item.category || "PENGUMUMAN";
+                    if (titleEl) titleEl.textContent = item.title || "";
+                    if (bodyEl) bodyEl.textContent = item.body || "";
+                    if (footerEl) footerEl.textContent = item.footer || "Layanan Resepsionis 24 Jam";
+                    if (counterEl) counterEl.textContent = (index + 1) + "/" + list.length;
+
+                    if (dotsEl) {
+                        dotsEl.innerHTML = list.map(function (_, i) {
+                            return '<span class="h-1.5 rounded-full transition-all duration-300 ' +
+                                (i === index ? 'w-5 bg-amber-400' : 'w-1.5 bg-slate-600') + '"></span>';
+                        }).join("");
+                    }
+                }
+
+                displaySlide(currentAnnIndex);
+
+                clearInterval(annTimer);
+                if (list.length > 1) {
+                    annTimer = setInterval(function () {
+                        currentAnnIndex = (currentAnnIndex + 1) % list.length;
+                        displaySlide(currentAnnIndex);
+                    }, Number(appConfig.slideInterval) || 8000);
+                }
+            }
+
+            // ==================== KONTROL FULLSCREEN & LOGIN ADMIN ====================
+            window.toggleFullscreen = function () {
+                if (!document.fullscreenElement) {
+                    if (document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen().catch(function () {});
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen().catch(function () {});
+                    }
+                }
+            };
+
+            window.openAdminAccess = function () {
+                if (isAdminAuthenticated) {
+                    openAdminDashboard();
+                    return;
+                }
+                const input = document.getElementById("admin-password-input");
+                const err = document.getElementById("login-error-msg");
+                const modal = document.getElementById("login-modal");
+                if (input) input.value = "";
+                if (err) err.classList.add("hidden");
+                if (modal) {
+                    modal.classList.remove("hidden");
+                    modal.classList.add("flex");
+                }
+                if (input) setTimeout(function () { input.focus(); }, 80);
+            };
+
+            window.closeLoginModal = function () {
+                const modal = document.getElementById("login-modal");
+                if (modal) {
+                    modal.classList.add("hidden");
+                    modal.classList.remove("flex");
+                }
+            };
+
+            window.handleAdminLogin = function (event) {
+                event.preventDefault();
+                const input = document.getElementById("admin-password-input");
+                const err = document.getElementById("login-error-msg");
+                const val = input ? input.value : "";
+
+                if (val === ADMIN_PASSWORD) {
+                    isAdminAuthenticated = true;
+                    window.closeLoginModal();
+                    openAdminDashboard();
+                } else {
+                    if (err) err.classList.remove("hidden");
+                    if (input) input.focus();
+                }
+            };
+
+            window.logoutAdmin = function () {
+                isAdminAuthenticated = false;
+                window.closeAdminDashboard();
+                showToast("Keluar dari Dasbor Admin");
+            };
+
+            function openAdminDashboard() {
+                populateAdminDashboard();
+                const dash = document.getElementById("admin-dashboard");
+                if (dash) dash.classList.remove("hidden");
+            }
+
+            window.closeAdminDashboard = function () {
+                const dash = document.getElementById("admin-dashboard");
+                if (dash) dash.classList.add("hidden");
+            };
+
+            window.switchAdminTab = function (tabName) {
+                document.querySelectorAll(".admin-tab-panel").forEach(function (panel) {
+                    panel.classList.add("hidden");
+                });
+                const targetPanel = document.getElementById("tab-panel-" + tabName);
+                if (targetPanel) targetPanel.classList.remove("hidden");
+
+                document.querySelectorAll(".admin-tab-btn").forEach(function (btn) {
+                    btn.classList.remove("bg-amber-500", "text-slate-950");
+                    btn.classList.add("bg-slate-900", "text-slate-300");
+                });
+                const activeBtn = document.getElementById("tab-btn-" + tabName);
+                if (activeBtn) {
+                    activeBtn.classList.remove("bg-slate-900", "text-slate-300");
+                    activeBtn.classList.add("bg-amber-500", "text-slate-950");
+                }
+            };
+
+            // ==================== PENGATURAN DI DASBOR ADMIN ====================
+            function populateAdminDashboard() {
+                const nameInput = document.getElementById("input-hotel-name");
+                const subInput = document.getElementById("input-hotel-subtitle");
+                const logoUrlInput = document.getElementById("input-logo-url");
+                const marqueeInput = document.getElementById("input-marquee-text");
+                const speedInput = document.getElementById("input-marquee-speed");
+                const speedLabel = document.getElementById("marquee-speed-label");
+                const slideSelect = document.getElementById("input-slide-interval");
+                const bgSelect = document.getElementById("input-bg-interval");
+
+                if (nameInput) nameInput.value = appConfig.hotelName;
+                if (subInput) subInput.value = appConfig.hotelSubtitle;
+                if (logoUrlInput) {
+                    logoUrlInput.value = appConfig.logoUrl && !appConfig.logoUrl.startsWith("data:")
+                        ? appConfig.logoUrl
+                        : "";
+                }
+                if (marqueeInput) marqueeInput.value = appConfig.marqueeText;
+                if (speedInput) speedInput.value = appConfig.marqueeSpeed;
+                if (speedLabel) speedLabel.textContent = appConfig.marqueeSpeed + " detik";
+                if (slideSelect) slideSelect.value = String(appConfig.slideInterval);
+                if (bgSelect) bgSelect.value = String(appConfig.bgInterval);
+
+                updateAdminLogoUI();
+                renderAdminAnnouncements();
+                renderAdminBackgrounds();
+            }
+
+            window.saveIdentityFields = function () {
+                const nameInput = document.getElementById("input-hotel-name");
+                const subInput = document.getElementById("input-hotel-subtitle");
+                if (nameInput) appConfig.hotelName = nameInput.value;
+                if (subInput) appConfig.hotelSubtitle = subInput.value;
+                persistConfig(false);
+            };
+
+            window.saveMarqueeSettings = function () {
+                const marqueeInput = document.getElementById("input-marquee-text");
+                const speedInput = document.getElementById("input-marquee-speed");
+                const speedLabel = document.getElementById("marquee-speed-label");
+
+                if (marqueeInput) appConfig.marqueeText = marqueeInput.value;
+                if (speedInput) {
+                    appConfig.marqueeSpeed = Number(speedInput.value) || 28;
+                    if (speedLabel) speedLabel.textContent = appConfig.marqueeSpeed + " detik";
+                }
+                persistConfig(false);
+            };
+
+            window.saveTimingSettings = function () {
+                const slideSelect = document.getElementById("input-slide-interval");
+                const bgSelect = document.getElementById("input-bg-interval");
+                if (slideSelect) appConfig.slideInterval = Number(slideSelect.value) || 8000;
+                if (bgSelect) appConfig.bgInterval = Number(bgSelect.value) || 9000;
+                persistConfig(true);
+            };
+
+            // --- CRUD Pengumuman ---
+            function renderAdminAnnouncements() {
+                const listEl = document.getElementById("admin-announcement-list");
+                if (!listEl) return;
+
+                if (appConfig.announcements.length === 0) {
+                    listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Belum ada pengumuman.</p>';
+                    return;
+                }
+
+                listEl.innerHTML = appConfig.announcements.map(function (ann) {
+                    return '<div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+                        '<div class="space-y-1 flex-1">' +
+                            '<span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400/15 text-amber-300">' + escapeHtml(ann.category) + '</span>' +
+                            '<h4 class="text-sm font-bold text-white">' + escapeHtml(ann.title) + '</h4>' +
+                            '<p class="text-xs text-slate-400">' + escapeHtml(ann.body) + '</p>' +
+                        '</div>' +
+                        '<div class="flex items-center gap-2 shrink-0">' +
+                            '<button type="button" onclick="openAnnouncementForm(\'' + ann.id + '\')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-amber-300 text-xs font-medium cursor-pointer">Edit</button>' +
+                            '<button type="button" onclick="deleteAnnouncementItem(\'' + ann.id + '\')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-rose-400 text-xs font-medium cursor-pointer">Hapus</button>' +
+                        '</div>' +
+                    '</div>';
+                }).join("");
+            }
+
+            window.openAnnouncementForm = function (id) {
+                const box = document.getElementById("announcement-form-box");
+                const heading = document.getElementById("announcement-form-heading");
+                const idInput = document.getElementById("edit-ann-id");
+                const catInput = document.getElementById("edit-ann-category");
+                const titleInput = document.getElementById("edit-ann-title");
+                const bodyInput = document.getElementById("edit-ann-body");
+                const footerInput = document.getElementById("edit-ann-footer");
+
+                if (!box) return;
+                box.classList.remove("hidden");
+
+                if (id) {
+                    const item = appConfig.announcements.find(function (a) { return a.id === id; });
+                    if (!item) return;
+                    if (heading) heading.textContent = "Edit Pengumuman";
+                    if (idInput) idInput.value = item.id;
+                    if (catInput) catInput.value = item.category;
+                    if (titleInput) titleInput.value = item.title;
+                    if (bodyInput) bodyInput.value = item.body;
+                    if (footerInput) footerInput.value = item.footer;
+                } else {
+                    if (heading) heading.textContent = "Tambah Pengumuman Baru";
+                    if (idInput) idInput.value = "";
+                    if (catInput) catInput.value = "INFO RESEPSIONIS";
+                    if (titleInput) titleInput.value = "";
+                    if (bodyInput) bodyInput.value = "";
+                    if (footerInput) footerInput.value = "Layanan Resepsionis 24 Jam • Ext. 100";
+                }
+            };
+
+            window.closeAnnouncementForm = function () {
+                const box = document.getElementById("announcement-form-box");
+                if (box) box.classList.add("hidden");
+            };
+
+            window.saveAnnouncementItem = function () {
+                const id = document.getElementById("edit-ann-id").value;
+                const category = document.getElementById("edit-ann-category").value.trim() || "PENGUMUMAN";
+                const title = document.getElementById("edit-ann-title").value.trim();
+                const body = document.getElementById("edit-ann-body").value.trim();
+                const footer = document.getElementById("edit-ann-footer").value.trim() || "Layanan Resepsionis 24 Jam";
+
+                if (!title || !body) {
+                    showToast("Judul dan isi pengumuman wajib diisi!");
+                    return;
+                }
+
+                if (id) {
+                    const idx = appConfig.announcements.findIndex(function (a) { return a.id === id; });
+                    if (idx !== -1) {
+                        appConfig.announcements[idx] = { id: id, category: category, title: title, body: body, footer: footer };
+                    }
+                } else {
+                    appConfig.announcements.unshift({
+                        id: "ann-" + Date.now(),
+                        category: category,
+                        title: title,
+                        body: body,
+                        footer: footer
+                    });
+                }
+
+                window.closeAnnouncementForm();
+                persistConfig(true);
+                renderAdminAnnouncements();
+            };
+
+            window.deleteAnnouncementItem = function (id) {
+                if (appConfig.announcements.length <= 1) {
+                    showToast("Minimal harus menyisakan 1 pengumuman");
+                    return;
+                }
+                appConfig.announcements = appConfig.announcements.filter(function (a) { return a.id !== id; });
+                persistConfig(true);
+                renderAdminAnnouncements();
+            };
+
+            // --- CRUD Foto Latar Belakang ---
+            function renderAdminBackgrounds() {
+                const grid = document.getElementById("admin-bg-grid");
+                if (!grid) return;
+
+                grid.innerHTML = appConfig.backgrounds.map(function (bg) {
+                    const fallbackUrl = bg.fallback || FALLBACK_SVG_1;
+                    return '<div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 flex flex-col">' +
+                        '<div class="h-36 bg-slate-900 relative">' +
+                            '<img src="' + bg.url + '" alt="' + escapeHtml(bg.title) + '" ' +
+                            'onerror="this.onerror=null;this.src=\'' + fallbackUrl + '\';" ' +
+                            'class="w-full h-full object-cover">' +
+                        '</div>' +
+                        '<div class="p-3 flex items-center justify-between gap-2">' +
+                            '<span class="text-xs font-medium text-slate-300 truncate">' + escapeHtml(bg.title || "Foto Latar") + '</span>' +
+                            '<button type="button" onclick="deleteBackgroundItem(\'' + bg.id + '\')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-medium shrink-0 cursor-pointer">Hapus</button>' +
+                        '</div>' +
+                    '</div>';
+                }).join("");
+            }
+
+            window.addBackgroundFromUrl = function () {
+                const input = document.getElementById("input-bg-url");
+                if (!input) return;
+                const url = input.value.trim();
+                if (!url) {
+                    showToast("Masukkan tautan URL foto terlebih dahulu");
+                    return;
+                }
+                appConfig.backgrounds.push({
+                    id: "bg-" + Date.now(),
+                    title: "Foto URL Hotel",
+                    url: url,
+                    fallback: FALLBACK_SVG_1
+                });
+                input.value = "";
+                persistConfig(true);
+                renderAdminBackgrounds();
+            };
+
+            window.handleFileUploadBackground = function (event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        const canvas = document.createElement("canvas");
+                        const maxWidth = 1400;
+                        const scale = Math.min(1, maxWidth / img.width);
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext("2d");
+                        if (ctx) {
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            const base64Data = canvas.toDataURL("image/jpeg", 0.78);
+                            appConfig.backgrounds.push({
+                                id: "bg-" + Date.now(),
+                                title: file.name.slice(0, 26),
+                                url: base64Data,
+                                fallback: FALLBACK_SVG_1
+                            });
+                            persistConfig(true);
+                            renderAdminBackgrounds();
+                        }
+                        event.target.value = "";
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            };
+
+            window.deleteBackgroundItem = function (id) {
+                if (appConfig.backgrounds.length <= 1) {
+                    showToast("Minimal harus menyisakan 1 foto latar belakang");
+                    return;
+                }
+                appConfig.backgrounds = appConfig.backgrounds.filter(function (b) { return b.id !== id; });
+                persistConfig(true);
+                renderAdminBackgrounds();
+            };
+
+            // --- Reset Default ---
+            window.openResetConfirm = function () {
+                const modal = document.getElementById("reset-confirm-modal");
+                if (modal) {
+                    modal.classList.remove("hidden");
+                    modal.classList.add("flex");
+                }
+            };
+
+            window.closeResetConfirm = function () {
+                const modal = document.getElementById("reset-confirm-modal");
+                if (modal) {
+                    modal.classList.add("hidden");
+                    modal.classList.remove("flex");
+                }
+            };
+
+            window.executeResetDefault = function () {
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (e) {}
+                appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+                persistConfig(false);
+                populateAdminDashboard();
+                window.closeResetConfirm();
+                showToast("Pengaturan dikembalikan ke default");
+            };
+
+            // ==================== INISIALISASI SAAT DOM SIAP ====================
+            document.addEventListener("DOMContentLoaded", function () {
+                // Aktifkan Lucide Icons jika online, sembunyikan fallback SVG
+                if (window.lucide && typeof window.lucide.createIcons === "function") {
+                    window.lucide.createIcons();
+                    document.querySelectorAll(".lucide-icon").forEach(function (el) {
+                        el.classList.remove("hidden");
+                    });
+                    document.querySelectorAll(".fallback-svg").forEach(function (el) {
+                        el.classList.add("hidden");
+                    });
+                }
+
+                buildAnalogClockDials();
+                renderDisplay();
+                startClockAnimationLoop();
+            });
+        })();
+    </script>
+</body>
+</html>
